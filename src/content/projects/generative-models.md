@@ -36,7 +36,7 @@ $$
 
   where $\Gamma(\mu,\nu)$ is the set of couplings with marginals $\mu$ and $\nu$. Unlike a
   likelihood, $W_2$ stays finite and informative when the two distributions have disjoint support —
-  exactly the regime a partially-trained generator is in.
+  exactly the regime a partially trained generator is in.
 
 Reporting both matters: they disagree in places, and where they disagree is where the interesting
 behaviour is.
@@ -64,8 +64,7 @@ Three things fall out of this table.
 trade-off at all; the extra steps were adding noise, not signal.
 
 **The cliff is between 100 and 10 steps.** At 10 steps ED jumps to 0.0596; at a single step the
-model produces essentially nothing usable (ED 1.2627). Whatever DDIM is doing, it cannot be
-compressed below roughly two orders of magnitude of steps.
+model produces essentially nothing usable (ED 1.2627). Whatever DDIM is doing, it cannot be compressed below roughly a hundred steps.
 
 **One step is achievable, but not by shortening a diffusion trajectory.** MeanFlow reaches
 ED 0.0037 in a single network evaluation — three times better than the GAN and a factor of 340
@@ -83,7 +82,7 @@ truncating the sampler.
 ## Ablation: how much stochasticity does DDIM want?
 
 DDIM interpolates between a deterministic sampler and DDPM through the parameter $\eta$: at
-$\eta = 0$ sampling is fully deterministic, at $\eta = 1$ it recovers DDPM's stochastic update.
+$\eta = 0$ sampling is fully deterministic; at $\eta = 1$ it recovers DDPM's stochastic update.
 Fixing the budget at 50 steps:
 
 | $\eta$ | ED | WD |
@@ -96,8 +95,7 @@ Fixing the budget at 50 steps:
 
 Deterministic sampling is the worst setting by a wide margin — more than double the ED of the best.
 The plausible reading is mode collapse: with no injected noise, every trajectory from a given
-starting point lands in the same place, and a checkerboard's separated modes are exactly what that
-under-covers.
+starting point lands in the same place, and a checkerboard's separated modes are exactly what such a sampler fails to cover.
 
 ## Ablation: time embedding
 
@@ -106,7 +104,7 @@ under-covers.
 | Learned | 0.0052 | 0.2980 |
 | Sinusoidal | **0.0025** | **0.2941** |
 
-Fixed sinusoidal positional embedding halves the energy distance relative to a learned embedding.
+A fixed sinusoidal positional embedding halves the energy distance relative to a learned embedding.
 The denoiser is conditioned on a scalar timestep and needs a smooth, well-separated representation
 of it; the sinusoidal basis supplies that by construction, whereas a learned table has to discover
 it from a training signal that is only indirectly about time.
@@ -117,7 +115,7 @@ it from a training signal that is only indirectly about time.
 
 ![2-Wasserstein distance against training epochs. The same ordering holds under a second, unrelated metric.](/media/generative/gan_ddpm_meanflow_wasserstein.png)
 
-The curves show the expected split in training character. GAN generator and discriminator losses
+The curves show the expected split in training character. The GAN's generator and discriminator losses
 oscillate against each other throughout, and the distribution metrics oscillate with them. DDPM's
 noise-prediction MSE descends smoothly and flattens — the objective is a plain regression and
 behaves like one. MeanFlow, trained with a Huber loss and JVP-based targets, converges about as
@@ -130,4 +128,4 @@ lost while that number moves.
 
 ![DDPM — noise resolves into the checkerboard monotonically, with boundaries sharpening throughout.](/media/generative/ddpm_training.gif)
 
-![MeanFlow — comparable convergence to DDPM, reached with a one-step sampler.](/media/generative/meanflow_training.gif)
+![MeanFlow — convergence comparable to DDPM's, reached with a one-step sampler.](/media/generative/meanflow_training.gif)

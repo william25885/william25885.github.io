@@ -1,6 +1,6 @@
 ---
 title: "Self-Supervised Medical Image Segmentation"
-summary: "Binary segmentation of grayscale medical images, built to isolate one question: does the improvement come from the architecture, or from the initialisation?"
+summary: "Binary segmentation of greyscale medical images, built to isolate one question: does the improvement come from the architecture, or from the initialisation?"
 tags: ["Self-Supervised Learning", "SimCLR", "TransUNet", "U-Net", "PyTorch", "Contrastive Learning"]
 category: research
 order: 4
@@ -15,7 +15,7 @@ a longer schedule — and reports the combined gain. That leaves the actual sour
 unattributed.
 
 This project holds everything else fixed and varies two things independently: **the architecture**
-(CNN U-Net vs. TransUNet) and **the initialisation** (random vs. SimCLR-pretrained). Three
+(CNN U-Net vs TransUNet) and **the initialisation** (random vs SimCLR-pretrained). Three
 configurations are enough to separate them.
 
 ## Results
@@ -29,7 +29,7 @@ configurations are enough to separate them.
 **Adding a Transformer bottleneck changed validation Dice by 0.0004.** Not a small improvement —
 nothing at all, well inside run-to-run noise. On its own, the architecture bought no performance.
 
-**Pretraining the same architecture with SimCLR raised it by 2.9%** on validation and 3.3% on the
+**Pretraining the same architecture with SimCLR raised Dice by 2.9%** on validation and 3.3% on the
 public test set, and cut the validation-to-test generalisation gap from 0.016 to 0.004 — a factor of
 four against the CNN baseline.
 
@@ -50,9 +50,8 @@ also what makes the result interesting: the 2.9% comes from data that was alread
 
 ## Data
 
-Grayscale medical images in TIFF format with binary masks, split 80/20 into training and validation
-with a fixed seed. Preprocessing resizes images bilinearly and labels with nearest-neighbour
-interpolation — using bilinear on a binary mask would silently produce fractional labels at every
+Greyscale medical images in TIFF format with binary masks, split 80/20 into training and validation
+with a fixed seed. Preprocessing resizes images with bilinear interpolation and masks with nearest-neighbour interpolation — using bilinear interpolation on a binary mask would silently produce fractional labels at every
 boundary, which is precisely where segmentation accuracy is decided.
 
 Input resolutions differ by configuration: 256×256 for the CNN U-Net, 384×512 for TransUNet, and
@@ -62,18 +61,18 @@ Input resolutions differ by configuration: 256×256 for the CNN U-Net, 384×512 
 
 **Simple CNN U-Net.** Standard encoder–decoder with skip connections, channels progressing
 1 → 64 → 128 → 256 → 512 → 1024 and back, `DoubleConv` blocks (two 3×3 convolutions with BatchNorm
-and ReLU), transposed convolutions for learnable upsampling, and a 1×1 convolution to a single
+and ReLU), transposed convolutions for learnable upsampling and a 1×1 convolution to a single
 output channel.
 
 **TransUNet.** A ResNet50 encoder taken up to `layer3` (1024 channels at 1/16 resolution), a ViT
-bottleneck, and a U-Net-style decoder that reuses the ResNet's intermediate features as skip
+bottleneck and a U-Net-style decoder that reuses the ResNet's intermediate features as skip
 connections. The ViT has embedding dimension 384, depth 8, 6 heads, MLP ratio 3 and dropout 0.1.
 Self-attention at 1/16 resolution supplies global context; the skip connections supply the
-fine-grained spatial detail attention at that resolution cannot.
+fine-grained spatial detail that attention at that resolution cannot.
 
 **TransUNet + SimCLR.** Architecturally identical. Only the ResNet encoder layers (`conv1`, `bn1`,
 `layer1`, `layer2`, `layer3`) are transferred from the pretrained checkpoint; the ViT and the
-decoder start random. The difference between rows two and three of the results table is exactly this
+decoder start from random initialisation. The difference between rows two and three of the results table is exactly this
 one substitution.
 
 ## SimCLR pretraining
@@ -90,13 +89,13 @@ The projection head is a two-layer MLP (768 → 768 → 128) with L2 normalisati
 pretraining.
 
 The augmentation policy carries the whole method — it defines what the encoder is asked to treat as
-irrelevant. Random resized crop (scale 0.08–1.0), horizontal *and* vertical flips, ±15° rotation,
+irrelevant. It consists of a random resized crop (scale 0.08–1.0), horizontal *and* vertical flips, ±15° rotation,
 mild affine jitter, Gaussian blur and Gaussian noise. Vertical flips are included here and absent
 from the supervised policy, which is deliberate: medical images of this kind have no
 canonical up, so orientation is genuinely nuisance information, and telling the encoder so is free
 supervision.
 
-Trained 100 epochs, batch size 8, AdamW at lr 3e-4, with a 10-epoch linear warmup followed by cosine
+The encoder is trained for 100 epochs with batch size 8 and AdamW at lr 3e-4, with a 10-epoch linear warmup followed by cosine
 decay.
 
 ![SimCLR pretraining: NT-Xent loss and the learning-rate schedule, 10 epochs of linear warmup followed by cosine decay.](/media/medical/simclr_pretrain_loss_lr.png)
@@ -112,12 +111,12 @@ decay.
 | Scheduler | CosineAnnealingLR | — | 5-epoch warmup, then adaptive |
 | Input size | 256×256 | 384×512 | 384×512 |
 
-Loss is a combined BCE + Dice objective, weighted equally with a smoothing factor of 1e-5. The two
-terms answer different questions — BCE scores every pixel independently, Dice scores the region
+The loss is a combined BCE + Dice objective, weighted equally with a smoothing factor of 1e-5. The two
+terms answer different questions — BCE scores every pixel independently; Dice scores the region
 overlap — and on a task where the foreground is a small fraction of the image, BCE alone is happy
 with a model that predicts almost nothing.
 
-Model selection is on best validation Dice throughout.
+Model selection is based on the best validation Dice throughout.
 
 ## Learning curves
 
@@ -126,7 +125,7 @@ Model selection is on best validation Dice throughout.
 | **Loss & learning rate** | ![](/media/medical/simple_unet_loss_lr.png) | ![](/media/medical/transunet_loss_lr.png) | ![](/media/medical/transunet_simclr_loss_lr.png) |
 | **Validation Dice** | ![](/media/medical/simple_unet_valDice.png) | ![](/media/medical/transunet_valDice.png) | ![](/media/medical/transunet_simclr_valDice.png) |
 
-The curves show the effect that the final scores only imply. The randomly-initialised TransUNet
+The curves show the effect that the final scores only imply. The randomly initialised TransUNet
 fluctuates noticeably during training — a Transformer bottleneck at 1/16 resolution being asked to
 learn attention patterns from scratch on a small labelled set. With the SimCLR encoder in place the
 same architecture converges faster and more smoothly, and its validation performance is stable

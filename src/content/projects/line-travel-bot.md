@@ -25,8 +25,8 @@ the user said something thirty seconds ago — but a planning conversation is in
 because "5 days" only means anything if you remember you just asked how long the trip was.
 
 Conversation state is therefore persisted per user and advanced explicitly: which slots are filled
-(country, days, budget, theme, month), which is being asked for now, and what has been collected so
-far. Every message loads that state, interprets the message against it, and writes it back.
+(country, days, budget, theme, month), which is being asked for now and what has been collected so
+far. Every message loads that state, interprets the message against it and writes it back.
 
 Making the state a database row rather than in-memory session data is what allows deployment to a
 serverless platform at all — no instance holds a conversation, so any instance can serve any message.
@@ -37,19 +37,18 @@ having made state durable in the first place.
 
 The bot works in two modes, and the fallback is not a degraded afterthought:
 
-**Rule-based.** Slots are filled by matching structured replies. Deterministic, free, and always
-available.
+**Rule-based.** Slots are filled by matching structured replies. Deterministic, free and always available.
 
 **LLM-augmented** (when `GEMINI_API_KEY` is set). Gemini extracts preferences from free-form
 language — "I want to go to Japan for 5 days" resolves to `country: 日本, days: 5天`; "plan a beach
 trip in March" fills `month` and `theme` together — and generates the final itinerary.
 
 Without an API key the bot still runs end to end, just without natural-language understanding or
-generated itineraries. Building it this way means a quota exhaustion, an outage or a missing key
+generated itineraries. Building it this way means an exhausted quota, an outage or a missing key
 degrades the experience instead of breaking the product, and it keeps the conversation logic
 testable without calling a paid API.
 
-Gemini is used with `gemini-2.0-flash-exp` as primary and `gemini-1.5-pro` as fallback, behind
+Gemini is used with `gemini-2.0-flash-exp` as the primary model and `gemini-1.5-pro` as the fallback, behind
 structured prompts with retries and timeouts.
 
 ## Validation
@@ -65,7 +64,7 @@ Google OAuth through NextAuth, then:
 
 - All conversations, filterable by user ID or conversation state
 - Full detail per conversation: messages, extracted preferences, generated recommendation
-- Analytics: popular destinations, distribution across conversation states, and planning completion
+- Analytics: popular destinations, distribution across conversation states and planning completion
   rate
 
 Completion rate is the metric that actually drives changes. It shows the proportion of conversations

@@ -10,8 +10,8 @@ repo: "https://github.com/william25885/SMART-D"
 > **A three-person project.** SMART-D was built with Bryan Andersen and Cheng Ru Shu at National
 > Taiwan University, and written up as *SMART-D: Semantic Macro-Planning for Multi-Agent
 > Reinforcement and Task Distillation*. **My share was the implementation of SMART-D itself, the
-> Overcooked-AI evaluation environment, the rebuttal experiment, and the Methodology section of the
-> paper.** The Standard PPO baseline, the online action-controller variant, and the related-work
+> Overcooked-AI evaluation environment, the rebuttal experiment and the Methodology section of the
+> paper.** The Standard PPO baseline, the online action-controller variant and the related-work
 > survey were my collaborators'.
 
 ## The problem
@@ -41,12 +41,10 @@ episodes. Reported as mean ± standard deviation of the final five checkpoints, 
 | Coordination Ring | 147.80 ± 3.58 | **201.00 ± 14.45** |
 | Forced Coordination | 0.00 ± 0.00 | **117.47 ± 8.20** |
 
-The third row is the result the framework exists for. A gain from 171 to 216 on *Cramped Room* is a
-better policy; a gain from **exactly zero** to 117 on *Forced Coordination* is a different kind of
+The third row is the result the framework exists for. A gain from 171 to 216 on *Cramped Room* reflects a better policy; a gain from **exactly zero** to 117 on *Forced Coordination* is a different kind of
 claim — the baseline never finds the reward at all, so there is nothing for it to improve on.
 
-The *Cramped Room* standard deviation is also worth noting: 2.26 against the baseline's 3.45. The
-semantic anchor does not only raise the score, it makes runs agree with each other.
+The *Cramped Room* standard deviation is also worth noting: 2.26 against the baseline's 3.45. The semantic anchor does more than raise the score: it makes runs agree with each other.
 
 ## The macro-planner
 
@@ -55,7 +53,7 @@ The planner $\Phi$ runs in three stages.
 **State summariser.** Each raw Overcooked state is translated into a structured natural-language
 description: layout name, current timestep and remaining horizon, each player's position,
 orientation and held object, the status of every pot (empty, filling with $n/3$ onions, cooking
-with $c$ steps left, or ready), and the locations of onion dispensers, dish dispensers and serving
+with $c$ steps left or ready), and the locations of onion dispensers, dish dispensers and serving
 counters.
 
 **LLM call.** The summary goes to a frozen LLM under a fixed system prompt, which constrains the
@@ -85,7 +83,7 @@ $$
 
 where $u \in [0,1]$ is an urgency scalar and $H = 400$ is the episode horizon. **Both agents receive
 the same encoding**, which is how a centralised plan becomes a shared anchor across two
-independently-acting policies without any communication channel between them.
+independently acting policies without any communication channel between them.
 
 ## One network, two roles
 
@@ -97,14 +95,13 @@ $$
 \text{Student:} \quad \ell^{\mathrm{S}} = \pi_\theta(o, \mathbf{0}_{18})
 $$
 
-The subgoal embedding acts as a conditioning switch: supply $g$ and the network is the LLM-guided
-teacher, supply the zero vector $\mathbf{0}_{18}$ and it is the unguided student. At deployment $g$
+The subgoal embedding acts as a conditioning switch: supply $g$ and the network is the LLM-guided teacher; supply the zero vector $\mathbf{0}_{18}$ and it is the unguided student. At deployment $g$
 is permanently $\mathbf{0}_{18}$, and the language model is never queried.
 
 This avoids the parameter doubling of standard knowledge distillation, and it means improvements to
 the shared backbone reach the student immediately rather than having to be transferred.
 
-The distillation loss is a KL between the two, with the teacher logits **detached**:
+The distillation loss is a KL divergence between the two, with the teacher logits **detached**:
 
 $$
 \mathcal{L}_{\mathrm{SD}}(\theta) = \mathrm{KL}\Big( \mathrm{softmax}\big(\mathrm{sg}[\ell^{\mathrm{T}}]\big) \;\Big\|\; \mathrm{softmax}\big(\ell^{\mathrm{S}}\big) \Big)
@@ -120,7 +117,7 @@ $$
 \mathcal{L}(\theta) = \mathcal{L}_{\mathrm{PPO}}(\theta) + c_v \mathcal{L}_V(\theta) - c_H \mathcal{H}(\theta) + \lambda_{\mathrm{SD}}(k)\, \mathcal{L}_{\mathrm{SD}}(\theta)
 $$
 
-with $c_v = 0.5$, $c_H = 0.01$, and gradients clipped to a global norm of 0.5.
+with $c_v = 0.5$, $c_H = 0.01$ and gradients clipped to a global norm of 0.5.
 
 ## The coupled schedule
 
@@ -223,9 +220,8 @@ It helped early and then stalled. Two mechanisms explain it. First, **no persist
 call is conditioned on the instantaneous state, so recommendations oscillate between conflicting
 micro-decisions exactly when the policy needs to converge. Second, **abstraction mismatch**: a
 counter handoff does not factor cleanly into language tokens, and the LLM's reasoning is reliable at
-the strategic layer ("pick up an onion") rather than at grid kinematics.
+the strategic layer ("pick up an onion") rather than at the level of grid kinematics.
 
-That failure is the argument for the main design. Ask the LLM to *plan* over a temporally abstract
-subgoal space, not to *act* — which decouples LLM frequency from control frequency, suppresses
-action oscillation by holding subgoals fixed over $K$ steps, and meets the model at the level of
+That failure is the argument for the main design. Asking the LLM to *plan* over a temporally abstract subgoal space, rather than to *act*, decouples LLM frequency from control frequency, suppresses
+action oscillation by holding subgoals fixed over $K$ steps and meets the model at the level of
 abstraction where it is actually dependable.

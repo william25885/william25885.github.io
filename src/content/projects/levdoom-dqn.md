@@ -1,5 +1,5 @@
 ---
-title: "Scene-Specialized DQN for Multi-Level Generalization"
+title: "Scene-Specialised DQN for Multi-Level Generalisation"
 summary: "A mixture-of-experts agent for the LevDoom Seek and Slay benchmark — five level-specialised DQN experts routed by a learned scene classifier, compressed to fit a deployment size budget."
 tags: ["Deep RL", "Rainbow DQN", "Mixture of Experts", "RND", "ViZDoom", "Model Compression", "Reinforcement Learning", "PyTorch"]
 category: research
@@ -46,7 +46,7 @@ raw frames.
 At episode start the classifier **accumulates logits over the first 3 steps**, averages them, and
 takes the argmax. The selected expert is then **locked for the rest of the episode**.
 
-Locking is the part worth defending. It costs 3 essentially random actions out of a 1250-step
+Locking is the part worth defending. It costs 3 essentially random actions out of a 1,250-step
 episode — 0.24% of the budget — and in exchange removes any possibility of mid-episode expert
 switching. A switch would hand a fresh network a frame stack assembled under a different policy,
 discarding exactly the temporal context the expert depends on. Paying 0.24% to make that failure
@@ -56,8 +56,8 @@ impossible is a good trade.
 
 - Input is **4 stacked RGB frames** at 84×84 (12 channels), stored as `uint8` and normalised at
   sample time.
-- RGB is kept rather than converted to grayscale. Level identity is signalled largely by colour —
-  `blue_mixed_resized`, `red_mixed_enemies` — and grayscale conversion would destroy the very
+- RGB is kept rather than converted to greyscale. Level identity is signalled largely by colour —
+  `blue_mixed_resized`, `red_mixed_enemies` — and greyscale conversion would destroy the very
   feature the router depends on.
 
 ## Algorithm — Rainbow-Lite
@@ -68,7 +68,7 @@ Four Rainbow components, chosen for sample efficiency under a fixed step budget:
 |---|---|---|
 | Dueling architecture | Separates state value from action advantage — useful in the many states where the agent is just navigating and no action is clearly better | hidden dim 512 |
 | Double DQN | Decouples action selection from evaluation to reduce Q-value overestimation | — |
-| Prioritised experience replay | Samples high-TD-error transitions more often, so rare kill events are learned from faster | $\alpha = 0.6$, $\beta: 0.4 \to 1.0$ |
+| Prioritised experience replay | Samples high-TD-error transitions more often, so the agent learns faster from rare kill events | $\alpha = 0.6$, $\beta: 0.4 \to 1.0$ |
 | N-step returns | Propagates delayed kill rewards back to the movement actions that set them up | $n = 3$ |
 
 Distributional RL (C51) and NoisyNets are deliberately not implemented — hence "Rainbow-Lite".
@@ -79,19 +79,19 @@ $$
 Q(s,a) = V(s) + A(s,a) - \frac{1}{|\mathcal{A}|}\sum_{a'} A(s,a')
 $$
 
-Loss is Huber, weighted by importance-sampling weights, with gradient clipping at 10.0.
+The loss is Huber, weighted by importance-sampling weights, with gradient clipping at 10.0.
 
 ## Exploration — two curiosity signals, scaled per level
 
 Level 4 is a large maze where enemies are sparse; $\varepsilon$-greedy alone leaves the agent
 circling in corners. Two intrinsic rewards address this:
 
-**Random Network Distillation** — a frozen randomly-initialised target network and a trained
+**Random Network Distillation** — a frozen randomly initialised target network and a trained
 predictor. Prediction error on a state is a novelty signal, clipped to $[0, 5]$. This is *global*:
-it rewards states novel with respect to everything seen so far.
+it rewards states that are novel with respect to everything seen so far.
 
 **Visual episodic memory** — a per-episode anti-stuck mechanism. Each frame is downsampled, quantised
-to 8 intensity levels, and hashed:
+to 8 intensity levels and hashed:
 
 ```python
 grid = gray[::12, ::12].astype(np.uint8) // 32
@@ -99,7 +99,7 @@ return hash(grid.tobytes())
 ```
 
 A bonus of $1/\sqrt{n_{\text{visits}}}$ discourages revisiting; the table clears at episode end.
-Compared to training a separate density model this costs essentially nothing.
+Compared with training a separate density model, this costs essentially nothing.
 
 **The scaling is the actual design decision.** Intrinsic rewards are not applied uniformly — they
 are switched off where exploration is not the bottleneck:
@@ -129,7 +129,7 @@ still returned the lowest kill count.
 
 *Hypothesis A — intrinsic reward may dominate the kill signal.* At `rnd_scale = 5.0` the novelty
 bonus can reach 25 per step and is paid *every* step, whereas a kill pays 50 once. Accumulated over
-1250 steps, exploration reward can plausibly exceed total kill reward, biasing the policy toward
+1,250 steps, exploration reward can plausibly exceed total kill reward, biasing the policy toward
 wandering over engaging.
 
 *Hypothesis B — hash collisions in the episodic memory.* Sampling every 12th pixel of a 240×320

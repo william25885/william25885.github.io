@@ -17,7 +17,7 @@ server, but a payment travels **directly from payer to payee** over a separately
 connection. The server's role in a transaction is to tell each client where the other one is.
 
 The trade is explicit. Direct transfers keep payment traffic off the server entirely, which is the
-point of a *micro*payment system: the transactions are individually worthless, so per-transaction
+point of a *micro*payment system: the transactions are individually tiny, so per-transaction
 server cost is the thing most worth eliminating. What it costs is the server's position as a single
 authority over transaction ordering — a real weakness, discussed at the end.
 
@@ -49,7 +49,7 @@ complexity, and a crash in the listener cannot corrupt the interactive session.
 4. The recipient's forked child accepts, validates and applies the transfer.
 5. Balances are updated on both sides.
 
-Amounts are bounded to 1–100000 and the payer's balance is checked before a transfer is accepted.
+Amounts are bounded to 1–100,000 and the payer's balance is checked before a transfer is accepted.
 
 ## Protocol
 

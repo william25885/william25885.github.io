@@ -1,6 +1,6 @@
 ---
 title: "Bello — Social Meetup & Real-time Chat System"
-summary: "A full-stack platform for organising physical meetups, with real-time private and group chat, a friend system and an admin console, on a normalised PostgreSQL schema deployed serverless."
+summary: "A full-stack platform for organising physical meetups, with real-time private and group chat, a friend system and an admin console, on a normalised PostgreSQL schema deployed on serverless functions."
 tags: ["Vue 3", "Flask", "PostgreSQL", "JWT", "Google OAuth", "Vercel", "Full-Stack"]
 category: systems
 order: 7
@@ -31,7 +31,7 @@ question expensive and every concurrent update a race. Keeping the join tables e
 attendance, friendship state and message ownership each have exactly one authoritative
 representation.
 
-The cost is more joins on read, which is the right thing to pay for on a platform this size.
+The cost is more joins on read, which is the right price to pay on a platform this size.
 
 ## Backend
 
@@ -48,10 +48,9 @@ makes it auditable by reading the route table.
 ## Frontend
 
 Vue 3 with Vue Router and Bootstrap, built with Vite. Route-level navigation guards keep unauthorised
-users out of pages, backed by the server-side decorators — the guards are for user experience, the
-decorators are the actual security boundary.
+users out of pages, backed by the server-side decorators — the guards are for user experience; the decorators are the actual security boundary.
 
-Two details worth mentioning because they came from real failures rather than a feature list:
+Two details are worth mentioning because they came from real failures rather than a feature list:
 
 **Explicit loading states.** Pages track their own load status so data does not flicker in
 piecemeal as requests resolve. Without this, a chat view visibly assembles itself, which reads as
