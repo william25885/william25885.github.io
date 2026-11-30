@@ -26,8 +26,7 @@ src/
 ├── styles/global.css    design tokens and all site styling
 └── content.config.ts    content collection schema
 public/
-├── media/               figures used by project pages
-└── resume.pdf
+└── media/               figures used by project pages
 ```
 
 Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`.
