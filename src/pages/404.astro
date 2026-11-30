@@ -7,7 +7,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
   (a, b) => a.data.order - b.data.order,
 );
 ---
-<BaseLayout title="Page not found — Ting-Chen Cho" description="That page does not exist.">
+<BaseLayout title="Page not found — Ting-Chen Cho" description="That page does not exist." noindex>
   <header class="page-header">
     <h1>Page not found</h1>
     <p class="intro">
