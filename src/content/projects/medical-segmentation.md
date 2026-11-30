@@ -29,7 +29,7 @@ configurations are enough to separate them.
 **Adding a Transformer bottleneck changed validation Dice by 0.0004.** Not a small improvement —
 nothing at all, well inside run-to-run noise. On its own, the architecture bought no performance.
 
-**Pretraining the same architecture with SimCLR raised Dice by 2.9%** on validation and 3.3% on the
+**Pretraining the same architecture with SimCLR raised Dice by 2.1 points** on validation and 3.3 points on the
 public test set, and cut the validation-to-test generalisation gap from 0.016 to 0.004 — a factor of
 four against the CNN baseline.
 
@@ -40,13 +40,13 @@ learned from the unlabelled images. Architecture without the right initialisatio
 > **A caveat about the second row, stated because it weakens my own result.** The TransUNet-without-SSL
 > public score of 0.5136 was produced while the configuration still contained an architecture error
 > from early experimentation, and was not re-run after that was fixed. That number is not a fair
-> comparison, and the apparent 21.8% gain over it should be discounted entirely. The defensible
+> comparison, and the apparent 21.8-point gain over it should be discounted entirely. The defensible
 > comparison — and the one the claim above rests on — is against the CNN U-Net baseline.
 
 **No external pretrained weights are used anywhere in this project.** The ResNet50 encoder is always
 instantiated with `weights=None`; the only pretraining is the SimCLR stage, performed on unlabelled
 images from the same dataset. This is a hard constraint rather than a stylistic choice, and it is
-also what makes the result interesting: the 2.9% comes from data that was already in hand, unlabelled.
+also what makes the result interesting: the 2.1 points come from data that was already in hand, unlabelled.
 
 ## Data
 
@@ -131,6 +131,6 @@ learn attention patterns from scratch on a small labelled set. With the SimCLR e
 same architecture converges faster and more smoothly, and its validation performance is stable
 rather than jumpy.
 
-That stability, not the headline 2.9%, is the most convincing evidence that the pretrained features
+That stability, not the headline 2.1 points, is the most convincing evidence that the pretrained features
 are doing real work: better initialisation shows up as a better-conditioned optimisation problem,
 not just a better endpoint.

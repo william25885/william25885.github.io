@@ -73,7 +73,7 @@ truncating the sampler.
 
 ![DDPM, 1000 steps — the reference sample quality the others are measured against.](/media/generative/ddpm_final.webp)
 
-![DDIM, 1000 steps — visually indistinguishable from DDPM, and numerically identical to four decimal places.](/media/generative/ddim_final.webp)
+![DDIM, 1000 steps — visually indistinguishable from DDPM, and numerically almost identical: the same ED, and WD within 0.0001.](/media/generative/ddim_final.webp)
 
 ![GAN, 1 step — the checkerboard structure is there, but points scatter across the boundaries that should be empty.](/media/generative/gan_final.webp)
 

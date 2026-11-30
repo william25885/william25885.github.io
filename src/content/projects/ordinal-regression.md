@@ -58,7 +58,7 @@ across a game and across games**. That is a narrower problem, and it is the hone
 
 ## Feature construction
 
-The per-move vector is expanded from 30 raw values to **79 dimensions**:
+The per-move vector is expanded from 31 raw values to **79 dimensions**:
 
 | Group | Dims | Content |
 |---|---|---|
